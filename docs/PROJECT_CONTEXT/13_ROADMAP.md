@@ -17,24 +17,22 @@
     - `M1.4`: LLM Provider & `main.py` Integration
 
 ---
-### **Phase 1.5: Intent Intelligence (Current)**
-- **Status:** IN_PROGRESS
+### **Phase 1.5: Intent Intelligence**
+- **Status:** COMPLETE
 - **Goal:** Implement the framework for understanding user intent and routing to system capabilities.
+
+---
+### **Phase 2: Core Agent Implementation (Current)**
+- **Status:** COMPLETE
+- **Goal:** Implement the core agents responsible for code generation and pre-flight validation.
 - **Components:**
-    - `M1.5.1`: Intent & Capability Models
-    - `M1.5.2`: Capability Registry
-    - `M1.5.3`: Intent Router
-    - `M1.5.4`: Orchestrator Integration
+    - `M2.1`: Builder Agent
+    - `M2.2`: Verifier Agent (Pre-Execution)
 
 ---
-### **Phase 2: Builder Agent**
+### **Phase 3: Executor & Runtime Verification**
 - **Status:** PLANNED
-- **Goal:** Implement the agent responsible for generating and modifying code based on a plan.
-
----
-### **Phase 3: Executor & Verifier Agents**
-- **Status:** PLANNED
-- **Goal:** Implement the agents for OS interaction and evidence-based verification.
+- **Goal:** Implement the agent for OS interaction and the full runtime verification workflow.
 
 ---
 ### **Phase 4: Knowledge & Memory Engine**
@@ -44,7 +42,7 @@
 ---
 ### **Phase 5: Autonomous Engineering**
 - **Status:** PLANNED
-- **Goal:** Achieve the first end-to-end, autonomous execution of a complete engineering task (e.g., "add a new API endpoint").
+- **Goal:** Achieve the first end-to-end, autonomous execution of a complete engineering task.
 
 ---
 ### **Phase 10: Sentinel v1.0**

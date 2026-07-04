@@ -65,30 +65,45 @@ class ArchitectureValidator:
         """Checks for violations of specific dependency and import rules."""
         for rule in RULES:
             if isinstance(rule, DependencyRule):
-                for module_fqn, dependencies in self.repo_service.dependency_graph.graph.items():
-                    if fnmatch(module_fqn, rule.source_pattern):
-                        for dep_fqn in dependencies:
-                            if fnmatch(dep_fqn, rule.target_pattern) and not rule.is_allowed:
-                                report.violations.append(ArchitectureViolation(
-                                    type=ViolationType.DEPENDENCY,
-                                    severity=rule.severity,
-                                    message=f"Forbidden dependency rule '{rule.name}' violated.",
-                                    source=module_fqn,
-                                    target=dep_fqn,
-                                ))
+                self._apply_dependency_rule(rule, report)
             elif isinstance(rule, ImportRule):
-                # This requires iterating through all modules and their specific imports
-                for module in self.repo_service.symbol_index.get_all_symbols():
-                    if module.type == "MODULE" and fnmatch(self.repo_service.symbol_index.get_fqn_from_symbol_id(module.symbol_id), rule.module_pattern):
-                        for imp in module.imports:
-                            if imp.module == rule.forbidden_import or imp.name == rule.forbidden_import:
-                                report.violations.append(ArchitectureViolation(
-                                    type=ViolationType.IMPORT,
-                                    severity=rule.severity,
-                                    message=f"Forbidden import rule '{rule.name}' violated.",
-                                    source=self.repo_service.symbol_index.get_fqn_from_symbol_id(module.symbol_id),
-                                    target=rule.forbidden_import,
-                                ))
+                self._apply_import_rule(rule, report)
+
+    def _apply_dependency_rule(self, rule: DependencyRule, report: ArchitectureReport):
+        for module_fqn, dependencies in self.repo_service.dependency_graph.graph.items():
+            if fnmatch(module_fqn, rule.source_pattern):
+                for dep_fqn in dependencies:
+                    if fnmatch(dep_fqn, rule.target_pattern) and not rule.is_allowed:
+                        report.violations.append(ArchitectureViolation(
+                            type=ViolationType.DEPENDENCY,
+                            severity=rule.severity,
+                            message=f"Forbidden dependency: {rule.description}",
+                            source=module_fqn,
+                            target=dep_fqn,
+                        ))
+
+    def _apply_import_rule(self, rule: ImportRule, report: ArchitectureReport):
+        for module in self.repo_service.symbol_index.get_all_symbols():
+            if module.type != "MODULE":
+                continue
+            
+            module_fqn = self.repo_service.symbol_index.get_fqn_from_symbol_id(module.symbol_id)
+            if not module_fqn or not fnmatch(module_fqn, rule.module_pattern):
+                continue
+
+            # Check if this module is excluded from the rule
+            if any(fnmatch(module_fqn, p) for p in rule.exclude_patterns):
+                continue
+
+            for imp in module.imports:
+                if imp.module == rule.forbidden_import or imp.name == rule.forbidden_import:
+                    report.violations.append(ArchitectureViolation(
+                        type=ViolationType.IMPORT,
+                        severity=rule.severity,
+                        message=f"Forbidden import: {rule.description}",
+                        source=module_fqn,
+                        target=rule.forbidden_import,
+                    ))
 
     def _check_circular_dependencies(self, report: ArchitectureReport):
         """Checks for circular dependencies."""

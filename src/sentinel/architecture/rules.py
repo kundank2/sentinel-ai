@@ -34,6 +34,7 @@ class ImportRule(ArchitectureRule):
     """
     module_pattern: str = Field(description="A glob pattern for the module where the rule applies.")
     forbidden_import: str = Field(description="The exact import string that is forbidden (e.g., 'os', 'django.db').")
+    exclude_patterns: List[str] = Field(default_factory=list, description="A list of module patterns to exclude from this rule.")
 
 class NamingRule(ArchitectureRule):
     """

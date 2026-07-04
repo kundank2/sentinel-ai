@@ -20,8 +20,6 @@ class Layer:
 class LayerGraph:
     """
     Represents and validates the dependency relationships between architectural layers.
-    Layers are defined from highest (UI) to lowest (Runtime). A layer can typically
-    only depend on layers at the same or a lower level.
     """
 
     def __init__(self):
@@ -31,9 +29,8 @@ class LayerGraph:
 
     def _build_default_graph(self):
         """Defines the canonical Sentinel architecture layers and their dependencies."""
-        # Define Layers (Higher level number means higher architectural layer)
         self.add_layer("UI", 9, "User Interface and CLI entry points.")
-        self.add_layer("Orchestrator", 8, "Central workflow engine.")
+        self.add_layer("Orchestrator", 8, "Central workflow engine and application entry point.")
         self.add_layer("Agents", 7, "Specialized AI agents (Planner, Builder, etc.).")
         self.add_layer("Architecture", 6, "Architecture validation and intelligence.")
         self.add_layer("Repository", 5, "Repository intelligence and code parsing.")
@@ -42,21 +39,22 @@ class LayerGraph:
         self.add_layer("Runtime", 2, "Executor and direct OS/filesystem interaction.")
         self.add_layer("Reporting", 1, "Generates final human-readable reports.")
         
-        # Define Allowed Dependencies (A layer can depend on...)
+        # Define Allowed Dependencies
         self.get_layer("UI").add_allowed_dependency("Orchestrator")
         self.get_layer("Orchestrator").add_allowed_dependency("Agents")
+        self.get_layer("Orchestrator").add_allowed_dependency("LLM")
+        self.get_layer("Orchestrator").add_allowed_dependency("Architecture") # For health checks
         self.get_layer("Agents").add_allowed_dependency("Architecture")
         self.get_layer("Agents").add_allowed_dependency("Repository")
         self.get_layer("Agents").add_allowed_dependency("Kernel")
         self.get_layer("Agents").add_allowed_dependency("LLM")
         self.get_layer("Architecture").add_allowed_dependency("Repository")
         self.get_layer("Repository").add_allowed_dependency("Kernel")
-        # Kernel, LLM, Runtime, and Reporting have no internal dependencies on other major layers.
 
         # Map project modules to layers
         self._module_to_layer = {
             "sentinel.cli": "UI",
-            "sentinel.main": "UI",
+            "sentinel.main": "Orchestrator",
             "sentinel.core": "Orchestrator",
             "sentinel.agents": "Agents",
             "sentinel.architecture": "Architecture",
@@ -86,7 +84,6 @@ class LayerGraph:
     def is_allowed(self, source_layer_name: str, target_layer_name: str) -> bool:
         """
         Checks if a dependency from a source layer to a target layer is allowed.
-        A layer can always depend on itself.
         """
         if source_layer_name == target_layer_name:
             return True
@@ -95,15 +92,11 @@ class LayerGraph:
         if not source_layer:
             return False
         
-        # General rule: A layer can only depend on layers at the same or lower level.
         target_layer = self.get_layer(target_layer_name)
         if not target_layer or source_layer.level < target_layer.level:
             return False
             
-        # Check explicit allow-list
         if target_layer_name in source_layer.allowed_dependencies:
             return True
             
-        # Fallback: Allow dependency on any lower-level layer not explicitly denied,
-        # but for now, we will be strict.
         return False

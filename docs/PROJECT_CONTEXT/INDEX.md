@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Project Name** | Sentinel Multi-Agent AI Engineering Platform |
-| **Platform Version** | 0.3.0 |
-| **Documentation Version** | 1.3.0 |
-| **Current Release** | Phase 1.5: Intent Intelligence |
-| **Last Updated** | 2026-07-06 |
+| **Platform Version** | 0.5.0 |
+| **Documentation Version** | 1.5.0 |
+| **Current Release** | Sprint 2.0: Verifier Agent |
+| **Last Updated** | 2026-07-08 |
 | **Maintained By** | Sentinel Architecture Board |
 
 ---
@@ -18,9 +18,8 @@
 | Document | Category | Purpose | Owner | Status | Version | Mandatory | Frozen | Generated | Dependencies |
 |---|---|---|---|---|---|---|---|---|---|
 ...
-| `23_REPOSITORY_INTELLIGENCE.md`| Architecture | Describes the design of the repository intelligence subsystem. | Arch. Board | APPROVED | 1.1.0 | No | Yes | No | None |
-| `24_ARCHITECTURE_INTELLIGENCE.md`| Architecture | Describes the architecture validation subsystem. | Arch. Board | APPROVED | 1.2.0 | No | Yes | No | `23_REPOSITORY_INTELLIGENCE.md` |
-| `25_INTENT_INTELLIGENCE.md`| Architecture | Describes the intent classification and routing framework. | Arch. Board | DRAFT | 1.0.0 | No | No | No | None |
+| `26_BUILDER_AGENT.md`| Agents | Describes the design and workflow of the Builder Agent. | Arch. Board | APPROVED | 1.4.0 | No | Yes | No | `06_KERNEL_CONTRACTS.md` |
+| `27_VERIFIER_AGENT.md`| Agents | Describes the design and workflow of the Verifier Agent. | Arch. Board | DRAFT | 1.0.0 | No | No | No | `06_KERNEL_CONTRACTS.md` |
 ...
 (Rest of the file content is unchanged)
 ...

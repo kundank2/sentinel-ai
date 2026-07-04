@@ -3,11 +3,11 @@
 
 # YAML format for easy parsing.
 ---
-project_version: "0.3.0"
+project_version: "0.5.0"
 last_updated: "<YYYY-MM-DDTHH:MM:SSZ>"
 
 git_context:
-  current_branch: "feature/intent-intelligence"
+  current_branch: "feature/verifier-agent"
   last_commit_hash: "<commit_sha>"
 
 environment:
@@ -24,11 +24,11 @@ component_verification_status:
   architecture_intelligence: "VERIFIED"
   intent_intelligence: "VERIFIED"
   planner_agent: "VERIFIED"
+  builder_agent: "VERIFIED"
+  verifier_agent: "VERIFIED"
   manager_agent: "VERIFIED"
   orchestrator: "VERIFIED"
   runtime_executor: "PLANNED"
-  builder_agent: "PLANNED"
-  verifier_agent: "PLANNED"
   knowledge_agent: "PLANNED"
 
 integration_status:
@@ -36,7 +36,7 @@ integration_status:
 
 known_issues:
   - id: "ISS-001"
-    description: "Executor, Builder, and Verifier agents are not yet implemented."
+    description: "Executor agent is not yet implemented."
     severity: "High"
     status: "Open"
   - id: "ISS-002"

@@ -4,6 +4,7 @@ Unit tests for the application of dependency rules.
 import pytest
 from fnmatch import fnmatch
 from sentinel.architecture.dependency_rules import RULES
+from sentinel.architecture.rules import ImportRule
 
 def test_forbidden_dependency_rule_matching():
     rule = next(r for r in RULES if r.name == "AgentsCannotImportRuntime")
@@ -19,12 +20,14 @@ def test_forbidden_dependency_rule_matching():
     assert rule.is_allowed is False
 
 def test_forbidden_import_rule_matching():
-    rule = next(r for r in RULES if r.name == "ForbidOSImportOutsideExecutor")
+    rule = next((r for r in RULES if isinstance(r, ImportRule) and r.name == "ForbidSubprocessImportOutsideExecutor"), None)
     
+    assert rule is not None
     # Match
     assert fnmatch("sentinel.agents.planner", rule.module_pattern)
-    assert "os" == rule.forbidden_import
+    assert "subprocess" == rule.forbidden_import
     
-    # This rule is broad and would need an exclusion mechanism in a real validator
-    # to be more useful, but the rule itself is defined correctly.
+    # Check exclusion
+    assert "sentinel.tools.executor" in rule.exclude_patterns
+
     assert rule.severity == "ERROR"

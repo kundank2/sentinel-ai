@@ -5,10 +5,12 @@ from typing import Any
 import logging
 
 from sentinel.llm.provider import LLMProvider
-from sentinel.agents.planner import PlannerAgent
+from sentinel.agents.planner import PlannerAgent, Plan
+from sentinel.agents.builder import BuilderAgent
+from sentinel.agents.verifier import VerifierAgent
 from sentinel.repository import RepositoryService
 from sentinel.architecture import ArchitectureService
-from sentinel.intelligence import IntentRouter
+from sentinel.intelligence.router import IntentRouter
 from sentinel.intelligence.capability_registry import CapabilityRegistry
 
 logger = logging.getLogger(__name__)
@@ -32,8 +34,18 @@ class Orchestrator:
         self.repo_service = repo_service
         self.arch_service = arch_service
         
+        # Initialize core components and agents
         self.capability_registry = CapabilityRegistry()
         self.planner = PlannerAgent(llm_provider=self.llm_provider, capability_registry=self.capability_registry)
+        self.builder = BuilderAgent(
+            llm_provider=self.llm_provider,
+            repository_service=self.repo_service,
+            architecture_service=self.arch_service
+        )
+        self.verifier = VerifierAgent(
+            repository_service=self.repo_service,
+            architecture_service=self.arch_service
+        )
         
         self.router = IntentRouter(
             capability_registry=self.capability_registry,
@@ -50,8 +62,18 @@ class Orchestrator:
         logger.info(f"Orchestrator handling objective: '{objective}'")
         
         try:
-            result = await self.router.route(objective)
-            return result
+            # The router determines the first action (e.g., planning).
+            plan = await self.router.route(objective)
+            
+            # This sprint does not include the full workflow execution,
+            # but the components are now wired for it.
+            if isinstance(plan, Plan):
+                artifacts = await self.builder.build(plan)
+                verification_result = await self.verifier.verify(artifacts)
+                # In a future sprint, we would return a final report.
+                # For now, we can return the verification result.
+                return verification_result
+
+            return plan
         finally:
-            # Ensure the LLM provider session is always closed after a top-level operation.
             await self.llm_provider.close()
